@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Circle Jump Game</title>
+
+<style>
+body{
+    text-align:center;
+    font-family:Arial;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+}
+
+canvas{
+    background:white;
+    display:block;
+    margin:20px auto;
+    border:3px solid black;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔵 Circle Jump Game</h1>
+<p>Press SPACE to Jump</p>
+<h2>Score: <span id="score">0</span></h2>
+
+<canvas id="gameCanvas" width="500" height="300"></canvas>
+
+<script>
+
+const canvas = document.getElementById("gameCanvas")
+const ctx = canvas.getContext("2d")
+
+let player = {
+    x:50,
+    y:250,
+    radius:15,
+    velocityY:0,
+    gravity:0.8,
+    jump:-12
+}
+
+let obstacles = []
+let score = 0
+let gameOver = false
+
+document.addEventListener("keydown",function(e){
+    if(e.code === "Space"){
+        player.velocityY = player.jump
+    }
+})
+
+function createObstacle(){
+
+    let obstacle = {
+        x:500,
+        y:260,
+        width:20,
+        height:40,
+        speed:4
+    }
+
+    obstacles.push(obstacle)
+
+}
+
+setInterval(createObstacle,1500)
+
+function update(){
+
+    if(gameOver){
+        alert("Game Over! Score: " + score)
+        location.reload()
+        return
+    }
+
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+
+    player.velocityY += player.gravity
+    player.y += player.velocityY
+
+    if(player.y > 250){
+        player.y = 250
+    }
+
+    ctx.beginPath()
+    ctx.arc(player.x,player.y,player.radius,0,Math.PI*2)
+    ctx.fillStyle = "blue"
+    ctx.fill()
+
+    obstacles.forEach((obs,index)=>{
+
+        obs.x -= obs.speed
+
+        ctx.fillStyle = "red"
+        ctx.fillRect(obs.x,obs.y,obs.width,obs.height)
+
+        if(
+            player.x + player.radius > obs.x &&
+            player.x - player.radius < obs.x + obs.width &&
+            player.y + player.radius > obs.y
+        ){
+            gameOver = true
+        }
+
+        if(obs.x < -20){
+            obstacles.splice(index,1)
+            score++
+            document.getElementById("score").innerText = score
+        }
+
+    })
+
+    requestAnimationFrame(update)
+
+}
+
+update()
+
+</script>
+
+</body>
+</html>
